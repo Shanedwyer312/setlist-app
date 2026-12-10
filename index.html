@@ -620,6 +620,7 @@ let bands=[{id:'main',name:''}],curBand='main';
 try{const b=JSON.parse(localStorage.getItem(WS_KEY)||'null');if(b&&Array.isArray(b.list)&&b.list.length){bands=b.list;curBand=b.cur||'main';}}catch(e){}
 if(!bands.find(b=>b.id===curBand))curBand=bands[0].id;
 const SFX=curBand==='main'?'':'-'+curBand;
+const DRUMS_DEFAULT=curBand==='main'; // Half Step Down: new songs start with HeadRush drums on
 const saveBands=()=>{try{localStorage.setItem(WS_KEY,JSON.stringify({list:bands,cur:curBand}));}catch(e){}};
 const KEY=DEMO?'hsd-demo':(curBand==='main'?'hsd-setlist-v2':'hsd-ws-'+curBand), OLD=curBand==='main'?'hsd-setlist-v1':'hsd-none';
 const DEMO_SONGS=[
@@ -914,7 +915,7 @@ document.addEventListener('click',e=>{
 let editing=null,delArmed=false;
 function openEditor(id){
   editing=id;delArmed=false;$('e-delete').textContent='Delete song';
-  const s=id?song(id):{title:'',artist:'',tuning:'',og:'',drums:false,bpm:null,rig:null,dnote:'',notes:''};
+  const s=id?song(id):{title:'',artist:'',tuning:'',og:'',drums:DRUMS_DEFAULT,bpm:null,rig:null,dnote:'',notes:''};
   $('edit-title').textContent=id?'Edit song':'Add song';
   $('e-title').value=s.title;$('e-artist').value=s.artist;$('e-tuning').value=s.tuning;$('e-og').value=s.og;
   $('e-drums').checked=!!s.drums;$('e-bpm').value=s.bpm??'';$('e-rig').value=s.rig??'';
@@ -1530,10 +1531,11 @@ function importText(txt){
     const title=(r[ci.t]||'').trim(),st=ci.st>=0?(r[ci.st]||'').trim().toLowerCase():'ready';
     if(!title||(st!=='ready'&&st!=='wip'))return;
     const data={title,artist:(r[ci.a]||'').trim(),tuning:ci.tu>=0?(r[ci.tu]||'').trim():'',og:ci.og>=0?(r[ci.og]||'').trim():''};
-    const ex=state.songs.find(s=>s.title.toLowerCase()===title.toLowerCase());
+    const lc=x=>(x||'').trim().toLowerCase();
+    const ex=state.songs.find(s=>lc(s.title)===lc(title)&&(!data.artist||!s.artist||lc(s.artist)===lc(data.artist)));
     data.u=Date.now();
     if(ex){Object.assign(ex,data);updated++;}
-    else{state.songs.push({id:mkId(),...data,drums:false,bpm:null,rig:null,dnote:'',notes:''});added++;}
+    else{state.songs.push({id:mkId(),...data,drums:DRUMS_DEFAULT,bpm:null,rig:null,dnote:'',notes:''});added++;}
   });
   $('backup').hidden=true;commit();toast(`${added} added, ${updated} updated`,restore(before));
 }

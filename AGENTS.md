@@ -17,7 +17,9 @@ Song data and charts live in the private repo `Shanedwyer312/setlist-data`.
 - Push changes straight to the repo. Don't hand over files to copy and paste.
 
 ## Current state
-- Version 1.13.0 (`VERSION` in `sw.js`).
+- Version 1.13.1 (`VERSION` in `sw.js`).
+- New Half Step Down songs (Add song or CSV import) start with HeadRush drums on; other bands start with drums off.
+  CSV import matches existing songs on title + artist, so two songs with the same title (e.g. Breakdown by Tantric and by Seether) stay separate.
 - Songs, Setlists and Stage view; each song has Tab, Lyrics and Chart pages, with a per-song setting for which opens first.
 - Songs list: ▶ button on each row opens that song on stage; Prev/Next walk the list as currently filtered/sorted.
 - Stage: **Shapes** button pops up UG-style chord diagrams for every chord in the song's Lyrics (shown when the song has chords).
