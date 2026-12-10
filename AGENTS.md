@@ -3,7 +3,7 @@
 Shared instructions for any AI agent working in this repo (Claude, Gemini/Antigravity, etc.).
 CLAUDE.md only points here. This file is the single source of truth for the project.
 
-Last updated: 2026-12-02
+Last updated: 2026-12-10
 
 ## Overview
 Code for the Setlist home-screen web app (iPad on a mic stand), hosted on GitHub Pages. See README.md.
@@ -17,8 +17,13 @@ Song data and charts live in the private repo `Shanedwyer312/setlist-data`.
 - Push changes straight to the repo. Don't hand over files to copy and paste.
 
 ## Current state
-- Version 1.12.0 (`VERSION` in `sw.js`).
+- Version 1.13.0 (`VERSION` in `sw.js`).
 - Songs, Setlists and Stage view; each song has Tab, Lyrics and Chart pages, with a per-song setting for which opens first.
+- Songs list: ▶ button on each row opens that song on stage; Prev/Next walk the list as currently filtered/sorted.
+- Stage: **Shapes** button pops up UG-style chord diagrams for every chord in the song's Lyrics (shown when the song has chords).
+  Order: per-song `shapes` field (Edit → Lyrics → Chord shapes, one per line, e.g. `Cadd9 x32033`, frets low E→high e) overrides,
+  then built-in open chords, then a movable E/A-string barre shape. Tunings containing "Drop" skip shapes that use the low string;
+  power chords go on the low three strings.
 - Data saved on each device first, then synced to the private data repo when a GitHub key is set.
 - `?demo` on the address opens a demo with Half Step Down's song list (never saves or syncs).
 - Used by Half Step Down and for Cooper River Band. Not used with Small Town Heroes (shared with that band's lead singer in case he wants it).

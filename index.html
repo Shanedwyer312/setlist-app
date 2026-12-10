@@ -69,7 +69,18 @@ select.sort{background:var(--surface);border:1px solid var(--line);border-radius
 
 ol.list,ul.list{list-style:none;margin:0;padding:0}
 li.song{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-li.song.lib{grid-template-columns:1fr auto}
+li.song.lib{grid-template-columns:1fr auto auto}
+.playbtn{width:48px;height:48px;border-radius:10px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:18px;display:grid;place-items:center}
+.shapes{position:fixed;inset:0;z-index:48;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.shapes .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:760px;width:100%;max-height:88%;overflow:auto;padding:16px 18px 20px}
+.shapes .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.shapes h3{margin:0;font-family:var(--font-display);font-size:22px;text-transform:uppercase;letter-spacing:.02em}
+.shapes .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px 10px}
+.shapes figure{margin:0;text-align:center}
+.shapes figcaption{font:700 20px var(--font-mono);color:var(--accent);margin-bottom:2px}
+.shapes svg{width:100%;max-width:130px;height:auto}
+.shapes .miss{font-size:13px;color:var(--muted);padding:24px 4px;border:1px dashed var(--line);border-radius:8px}
+.shapes .note{font-size:12px;color:var(--muted)}
 .num{font-family:var(--font-display);font-size:24px;font-weight:600;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
 .main{min-width:0;display:grid;gap:4px;text-align:left;background:none;border:0;padding:0}
 .name{font-family:var(--font-display);font-size:22px;font-weight:600;line-height:1.1;letter-spacing:.01em}
@@ -322,6 +333,8 @@ legend{font-family:var(--font-display);font-size:16px;font-weight:600;text-trans
         <div class="links"><a id="e-find-chords" href="#" target="_blank" rel="noopener">Find chords on Ultimate Guitar ↗</a><a id="e-find-lyrics" href="#" target="_blank" rel="noopener">Find lyrics ↗</a></div>
         <label class="f">Lyrics<textarea id="e-chart" spellcheck="false" placeholder="Paste lyrics, or a chord chart with chords on the line above the words.&#10;[Verse], [Chorus] lines become section labels. ChordPro [G] chords work too."></textarea></label>
         <label class="toggle"><input type="checkbox" id="e-chords"> Show chords on stage</label>
+        <label class="f">Chord shapes (optional)<textarea id="e-shapes" spellcheck="false" autocapitalize="off" autocorrect="off" style="min-height:80px" placeholder="Only for chords you play differently from the built-in shapes.&#10;One per line: chord name, then frets low E to high e. x = don't play.&#10;Cadd9 x32033&#10;F#m7 2 x 2 2 2 x&#10;Bb x-1-3-3-3-1"></textarea></label>
+        <p class="hint">The Shapes button on stage draws every chord in the lyrics automatically. Anything you list here replaces the built-in shape, and chords listed here that aren't in the lyrics get added to the popup.</p>
       </div>
       <div class="epane" data-pane="sheet" hidden>
         <p class="hint">A page that stays put: riffs, lyrics, reminders, or all three. Tab lines keep their spacing. A line with just === starts the next screen.</p>
@@ -554,6 +567,7 @@ legend{font-family:var(--font-display);font-size:16px;font-weight:600;text-trans
       <button class="btn" id="st-smaller" aria-label="Smaller text">A−</button>
       <button class="btn" id="st-bigger" aria-label="Bigger text">A+</button>
       <button class="btn" id="st-chords" aria-pressed="true">Chords</button>
+      <button class="btn" id="st-shapes" hidden>Shapes</button>
       <button class="btn" id="st-slower" aria-label="Scroll slower">−</button>
       <button class="btn" id="st-scroll" aria-pressed="false">Scroll</button>
       <span class="speed" id="st-speed" title="Scroll speed"></span>
@@ -592,6 +606,9 @@ legend{font-family:var(--font-display);font-size:16px;font-weight:600;text-trans
   </div>
 </div>
 
+<div class="shapes" id="shapes" hidden><div class="box" role="dialog" aria-label="Chord shapes">
+  <div class="hd"><h3 id="sh-title">Chords</h3><button class="btn" id="sh-close" aria-label="Close">✕</button></div>
+  <div class="grid" id="sh-grid"></div></div></div>
 <div class="countin" id="countin" hidden><b id="countnum"></b></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -795,7 +812,8 @@ function renderSongs(){
   const inSets=id=>state.sets.filter(st=>st.ids.includes(id)).length;
   $('body').innerHTML=list.length?`<ul class="list">${list.map(s=>{const n=inSets(s.id);return `<li class="song lib">
       <button class="main" data-edit="${s.id}" aria-label="Edit ${esc(s.title)}"><span class="name">${esc(s.title)}</span><span class="meta">${metaHTML(s)}</span></button>
-      <span class="insets">${n?n+(n===1?' setlist':' setlists'):''}</span></li>`;}).join('')}</ul>`
+      <span class="insets">${n?n+(n===1?' setlist':' setlists'):''}</span>
+      <button class="playbtn" data-play="${s.id}" aria-label="Open ${esc(s.title)} on stage">▶</button></li>`;}).join('')}</ul>`
     :`<div class="empty"><p>No songs match “${esc(ui.q)}”.</p></div>`;
   const nD=state.songs.filter(s=>s.drums).length;
   $('stats').innerHTML=`<span><b>${state.songs.length}</b> songs</span><span><b>${nD}</b> with drums</span><span><b>${state.sets.length}</b> setlists</span>`;
@@ -862,6 +880,7 @@ let delSetArmed=false;
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.edit) return openEditor(b.dataset.edit);
+  if(b.dataset.play){const ids=[...document.querySelectorAll('#body [data-play]')].map(x=>x.dataset.play);return openStage(ids,ids.indexOf(b.dataset.play));}
   if(b.dataset.open) return go('sets',b.dataset.open);
   const st=curSet();
   if(st&&b.dataset.stage!==undefined) return openStage(st.ids.slice(),+b.dataset.stage,st.id);
@@ -900,7 +919,7 @@ function openEditor(id){
   $('e-title').value=s.title;$('e-artist').value=s.artist;$('e-tuning').value=s.tuning;$('e-og').value=s.og;
   $('e-drums').checked=!!s.drums;$('e-bpm').value=s.bpm??'';$('e-rig').value=s.rig??'';
   $('e-dnote').value=s.dnote||'';$('e-notes').value=s.notes||'';
-  $('e-chart').value=s.chart||'';$('e-chords').checked=s.chords!==false;
+  $('e-chart').value=s.chart||'';$('e-chords').checked=s.chords!==false;$('e-shapes').value=s.shapes||'';
   $('e-tab').value=s.tab||'';$('e-sheet').value=s.sheet||'';$('e-tab')._caret=$('e-sheet')._caret=null;$('e-bpb').value=String(s.bpb||4);$('e-view').value=s.view||'';
   setPane(id?startView(s):'lyrics');paneMarks();
   pend={track:undefined,click:undefined};showTrackFields(s);
@@ -951,7 +970,7 @@ function saveEditor(){
   const num=v=>{const n=parseInt(v,10);return Number.isFinite(n)?n:null;};
   const data={title:$('e-title').value.trim(),artist:$('e-artist').value.trim(),tuning:$('e-tuning').value.trim(),og:$('e-og').value.trim(),
     drums:$('e-drums').checked,bpm:num($('e-bpm').value),rig:num($('e-rig').value),dnote:$('e-dnote').value.trim(),notes:$('e-notes').value,
-    chart:$('e-chart').value.replace(/\s+$/,''),chords:$('e-chords').checked,
+    chart:$('e-chart').value.replace(/\s+$/,''),chords:$('e-chords').checked,shapes:$('e-shapes').value.trim(),
     tab:$('e-tab').value.replace(/\s+$/,''),sheet:$('e-sheet').value.replace(/\s+$/,''),bpb:+$('e-bpb').value||4,view:$('e-view').value};
   const prev=editing?song(editing):{};
   ['track','click'].forEach(k=>{data[k]=pend[k]===undefined?(prev[k]||null):pend[k]?{name:pend[k].name,size:pend[k].size,dur:pend[k].dur||0}:null;});
@@ -970,7 +989,7 @@ $('edit-form').addEventListener('submit',e=>{e.preventDefault();if(saveEditor())
 $('e-stage').onclick=()=>{const id=saveEditor();if(id&&$('stage').hidden)openStage([id],0);};
 
 /* ---------- Stage view ---------- */
-const CHORD=/^\(?([A-G](#|b)?(m|maj|min|dim|aug|sus|add|M)?\d*(sus\d*|add\d*|maj\d*|b\d+|#\d+)*(\/[A-G](#|b)?)?)\)?$/;
+const CHORD=/^\(?([A-G](#|b)?(m|maj|min|dim|aug|sus|add|M)?\d*(sus\d*|add\d*|maj\d*|M\d*|b\d+|#\d+)*(\/[A-G](#|b)?)?)\)?$/;
 const isChordTok=t=>CHORD.test(t)||/^(N\.?C\.?|x\d+|\(x\d+\)|\||-+|\/)$/i.test(t);
 const isChordLine=l=>{const toks=l.trim().split(/\s+/).filter(Boolean);return toks.length>0&&toks.every(isChordTok)&&toks.some(t=>CHORD.test(t));};
 function chartHTML(text,showChords){
@@ -987,6 +1006,118 @@ function chartHTML(text,showChords){
     out.push(`<div class="ll">${h}</div>`);
   });
   return {html:out.join(''),mono:showChords&&hasChordLines};
+}
+/* ---------- Chord shapes popup (UG-style diagrams) ----------
+   Shapes: song's own list first (Edit → Lyrics → Chord shapes), then common open chords,
+   then a movable barre shape (E-string or A-string root) at the lowest spot on the neck. */
+const NOTE={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,'E#':5,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
+const OPEN={C:'x32010',C7:'x32310',Cmaj7:'x32000',Cadd9:'x32030',Csus2:'x30010',Csus4:'x33010',C6:'x32210',
+  D:'xx0232',Dm:'xx0231',D7:'xx0212',Dm7:'xx0211',Dmaj7:'xx0222',Dsus2:'xx0230',Dsus4:'xx0233',D6:'xx0202',D9:'xx0210',
+  E:'022100',Em:'022000',E7:'020100',Em7:'022030',Emaj7:'021100',Esus4:'022200',E5:'022xxx',Eadd9:'024100',E9:'020102',E6:'022120',
+  F:'133211',Fmaj7:'xx3210',
+  G:'320003',Gsus2:'300033',Esus2:'024400',G7:'320001',Gmaj7:'320002',G6:'320000',Gsus4:'3x0013',Gadd9:'3x0203',G5:'355xxx',
+  A:'x02220',Am:'x02210',A7:'x02020',Am7:'x02010',Amaj7:'x02120',Asus2:'x02200',Asus4:'x02230',A5:'x022xx',Aadd9:'x02420',A6:'x02222',A7sus4:'x02030',Am6:'x02212',
+  B7:'x21202',
+  'G/B':'x20003','C/G':'332010','C/E':'032010','C/B':'x20010','D/F#':'200232','D/A':'x00232','D/C':'x30232','Am/G':'3x2210','Am/C':'x32210','G/F#':'2x0003',
+  'F/C':'x33211','E/G#':'4x2100','A/C#':'x42220','Em/D':'xx0000','Em/B':'x22000','A/E':'002220','Fmaj7/C':'x33210','Am/F#':'2x2210','A/G':'3x2220'};
+const SHAPE_E={'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],m7:[0,2,0,0,0,0],maj7:[0,null,1,1,0,null],sus4:[0,2,2,2,0,0],'5':[0,2,2,null,null,null],
+  '7sus4':[0,2,0,2,0,0],m7b5:[0,null,0,0,-1,null],dim7:[0,null,-1,0,-1,null],'6':[0,null,-1,1,0,null],'9':[0,2,0,1,0,2],m6:[0,null,-1,0,0,null]};
+const SHAPE_A={'':[null,0,2,2,2,0],m:[null,0,2,2,1,0],'7':[null,0,2,0,2,0],m7:[null,0,2,0,1,0],maj7:[null,0,2,1,2,0],sus2:[null,0,2,2,0,0],sus4:[null,0,2,2,3,0],
+  '5':[null,0,2,2,null,null],'6':[null,0,2,2,2,2],'7sus4':[null,0,2,0,3,0],add9:[null,0,2,4,2,0],'9':[null,0,-1,0,0,0],m9:[null,0,-2,0,0,null],
+  m7b5:[null,0,1,0,1,null],dim:[null,0,1,2,1,null],dim7:[null,0,1,-1,1,null],aug:[null,0,-1,-2,-2,null],m6:[null,0,-2,-1,-2,null],maj9:[null,0,-1,1,0,null]};
+const QUAL={'':'',maj:'',M:'',m:'m',min:'m','-':'m','7':'7',dom7:'7',maj7:'maj7',M7:'maj7',m7:'m7',min7:'m7','-7':'m7',sus:'sus4',sus4:'sus4',sus2:'sus2','2':'sus2',
+  add9:'add9',add2:'add9','5':'5','6':'6',m6:'m6','9':'9',m9:'m9',maj9:'maj9',dim:'dim','°':'dim',dim7:'dim7','7M':'maj7','°7':'dim7',aug:'aug','+':'aug',m7b5:'m7b5','ø':'m7b5','7sus4':'7sus4','7sus':'7sus4'};
+function parseChordName(n){
+  const m=String(n).trim().replace(/^\(|\)$/g,'').match(/^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/);
+  if(!m||NOTE[m[1]]==null)return null;
+  return {root:m[1],q:QUAL[m[2]]??null,rawQ:m[2],bass:m[3]||null};
+}
+const ENH={'C#':'Db',Db:'C#','D#':'Eb',Eb:'D#','F#':'Gb',Gb:'F#','G#':'Ab',Ab:'G#','A#':'Bb',Bb:'A#'};
+function builtinShape(name,drop){
+  // drop: low string tuned down a whole step (Drop D). Shapes that use the low string are skipped,
+  // except power chords, which go on the low three strings with one finger.
+  const ok=t=>!drop||t[0]==='x';
+  const arr=t=>t.split('').map(ch=>ch==='x'?null:+ch);
+  if(OPEN[name]&&ok(OPEN[name]))return arr(OPEN[name]);
+  const c=parseChordName(name);if(!c||c.q==null)return null;
+  if(drop&&c.q==='5'&&!c.bass){const fr=(NOTE[c.root]-2+12)%12;return [fr,fr,fr,null,null,null];}
+  const roots=[c.root,ENH[c.root]].filter(Boolean),q=c.q;
+  if(c.bass)for(const r of roots)for(const b of [c.bass,ENH[c.bass]].filter(Boolean))if(OPEN[r+q+'/'+b]&&ok(OPEN[r+q+'/'+b]))return arr(OPEN[r+q+'/'+b]);
+  let base=null;
+  for(const r of roots)if(OPEN[r+q]&&ok(OPEN[r+q])){base=arr(OPEN[r+q]);break;}
+  if(!base){
+    const pc=NOTE[c.root],cands=[];
+    [[SHAPE_E,(pc-4+12)%12],[SHAPE_A,(pc-9+12)%12]].filter(([t])=>!drop||t===SHAPE_A).forEach(([tbl,r])=>{
+      const sh=tbl[q];if(!sh)return;
+      [r,r+12].forEach(rf=>{const f=sh.map(o=>o==null?null:rf+o);if(f.some(v=>v!=null&&v<0))return;
+        // an open string only counts at the nut; higher up every note is fretted
+        if(rf>0&&f.some(v=>v===0))return;cands.push({f,rf});});
+    });
+    if(!cands.length)return null;
+    cands.sort((a,b)=>a.rf-b.rf);base=cands[0].f;
+  }
+  if(!c.bass)return base;
+  // slash chord: put the bass note on the low E string, else the A string, if it's within reach
+  const bp=NOTE[c.bass],pl=base.filter(v=>v!=null&&v>0),lo=pl.length?Math.min(...pl):1;
+  const reach=fr=>fr===0||(fr>=lo-1&&fr<=lo+3);
+  const fe=(bp-(drop?2:4)+12)%12,fa=(bp-9+12)%12;
+  const onE=()=>{const f=base.slice();f[0]=fe;return f;},onA=()=>{const f=base.slice();f[0]=null;f[1]=fa;return f;};
+  if(fa===0&&fe!==0)return onA();
+  if(reach(fe))return onE();
+  if(reach(fa))return onA();
+  return base;
+}
+function parseShapeLines(txt){
+  const out=new Map();
+  String(txt||'').split('\n').forEach(l=>{
+    const m=l.trim().match(/^(\S+?)\s*[:=]?\s+(.+)$/);if(!m)return;
+    let rest=m[2].trim(),toks=/[\s-]/.test(rest)?rest.split(/[\s-]+/).filter(Boolean):rest.split('');
+    if(toks.length!==6||!toks.every(t=>/^(x|X|\d{1,2})$/.test(t)))return;
+    out.set(m[1],toks.map(t=>/x/i.test(t)?null:+t));
+  });
+  return out;
+}
+function songChords(s){
+  const seen=[],add=c=>{c=c.replace(/^\(|\)$/g,'');if(c&&!seen.includes(c))seen.push(c);};
+  String(s.chart||'').replace(/\r/g,'').split('\n').forEach(l=>{
+    if(isChordLine(l)) l.trim().split(/\s+/).forEach(t=>{if(CHORD.test(t))add(t);});
+    else l.replace(/\[([^\]]+)\]/g,(m,c)=>{if(CHORD.test(c.trim()))add(c.trim());return m;});
+  });
+  parseShapeLines(s.shapes).forEach((v,k)=>add(k));
+  return seen;
+}
+function chordSVG(f){
+  const W=114,H=140,x0=28,y0=26,sx=(W-x0-12)/5,sy=20,N=5;
+  const played=f.filter(v=>v!=null&&v>0);
+  const top=played.length&&Math.max(...played)>4?Math.min(...played):1;
+  const o=[`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">`];
+  const ink='#eceef2',dim='#8c94a3';
+  for(let i=0;i<6;i++)o.push(`<line x1="${x0+i*sx}" y1="${y0}" x2="${x0+i*sx}" y2="${y0+N*sy}" stroke="${dim}" stroke-width="1.4"/>`);
+  for(let j=0;j<=N;j++)o.push(`<line x1="${x0}" y1="${y0+j*sy}" x2="${x0+5*sx}" y2="${y0+j*sy}" stroke="${dim}" stroke-width="1.4"/>`);
+  if(top===1)o.push(`<rect x="${x0-1}" y="${y0-5}" width="${5*sx+2}" height="5" fill="${ink}"/>`);
+  else o.push(`<text x="${x0-11}" y="${y0+sy*.5+5}" text-anchor="end" font-size="14" font-weight="700" fill="${ink}">${top}</text>`);
+  // barre: the lowest fret, used on 2+ strings, with nothing lower in between
+  const mn=played.length?Math.min(...played):0;
+  if(mn>0){const idx=f.map((v,i)=>v===mn?i:-1).filter(i=>i>=0);
+    if(idx.length>=2){const a=idx[0],b=idx[idx.length-1];
+      if(f.slice(a,b+1).every(v=>v!=null&&v>=mn)){const y=y0+(mn-top+.5)*sy;
+        o.push(`<rect x="${x0+a*sx-7}" y="${y-7}" width="${(b-a)*sx+14}" height="14" rx="7" fill="${ink}"/>`);}}}
+  f.forEach((v,i)=>{const x=x0+i*sx;
+    if(v==null)o.push(`<text x="${x}" y="${y0-9}" text-anchor="middle" font-size="13" fill="${dim}">×</text>`);
+    else if(v===0)o.push(`<circle cx="${x}" cy="${y0-13}" r="4.5" fill="none" stroke="${ink}" stroke-width="1.6"/>`);
+    else o.push(`<circle cx="${x}" cy="${y0+(v-top+.5)*sy}" r="7" fill="${ink}"/>`);
+  });
+  o.push('</svg>');return o.join('');
+}
+function openShapes(s){
+  const own=parseShapeLines(s.shapes),drop=/drop/i.test(s.tuning||'');
+  $('sh-title').textContent=s.title+' · chords';
+  $('sh-grid').innerHTML=songChords(s).map(c=>{
+    const f=own.get(c)||builtinShape(c,drop);
+    return `<figure><figcaption>${esc(c)}</figcaption>${f?chordSVG(f):`<div class="miss">No shape yet.<br>Add it under Edit → Lyrics → Chord shapes.</div>`}</figure>`;
+  }).join('')||'<p class="note">No chords found in this song\'s lyrics.</p>';
+  if(drop)$('sh-grid').insertAdjacentHTML('beforeend',`<p class="note" style="grid-column:1/-1">${esc(s.tuning)}: shapes drawn for Drop tuning (low string down a whole step). Chords that need the low string are skipped. Add your own under Edit → Lyrics → Chord shapes.</p>`);
+  $('shapes').hidden=false;
 }
 const stg={ids:[],i:0,scrolling:false,speed:3,raf:0,lock:null,chordsOverride:null,view:'lyrics',vsize:20};
 try{const v=JSON.parse(localStorage.getItem('hsd-stage')||'null');if(v){stg.speed=v.speed||3;stg.size=v.size||24;}}catch(e){}
@@ -1086,10 +1217,11 @@ function openStage(ids,i,setId){
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>stg.lock=l,()=>{});}catch(e){}
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{if(!$('stage').hidden&&stg.view==='tab'){measureTab();tabDraw(tab.beat,tab.on);}});
 }
-function closeStage(){stopScroll();drumsLeave();stopClock();$('stage').hidden=true;document.body.style.overflow='';if(pendingReload){location.reload();return;}try{stg.lock&&stg.lock.release();}catch(e){}stg.lock=null;renderBody();}
+function closeStage(){$('shapes').hidden=true;stopScroll();drumsLeave();stopClock();$('stage').hidden=true;document.body.style.overflow='';if(pendingReload){location.reload();return;}try{stg.lock&&stg.lock.release();}catch(e){}stg.lock=null;renderBody();}
 function renderStage(){
   const s=song(stg.ids[stg.i]);if(!s){closeStage();return;}
   stopScroll();stg.chordsOverride=null;
+  $('shapes').hidden=true;
   const pref=s.stage||{};stg.speed=pref.speed||stg.defSpeed;stg.size=pref.size||stg.defSize;
   stg.view=startView(s);tab.beat=0;tab.done=false;
   // Song notes like "Key: E · Vocal: JM · …": the key goes beside the title, the vocal tag is dropped
@@ -1137,7 +1269,7 @@ function drawChart(){
   $('st-slower').setAttribute('aria-label',v==='tab'?'Slower (BPM)':'Scroll slower');
   $('st-faster').setAttribute('aria-label',v==='tab'?'Faster (BPM)':'Scroll faster');
   setPlayBtn();updateSpeed();
-  $('st-chords').hidden=true;
+  $('st-chords').hidden=true;$('st-shapes').hidden=!songChords(s).length;
   if(!songViews(s).length){
     const q=encodeURIComponent((s.title+' '+s.artist).trim());
     $('st-body').innerHTML=`<div class="snone"><p>Nothing on this song yet. Tap Edit to add a tab, lyrics or a chart.</p>
@@ -1299,7 +1431,10 @@ function resize(d){
 $('st-smaller').onclick=()=>resize(-2);
 $('st-bigger').onclick=()=>resize(2);
 $('st-chords').onclick=()=>{const s=song(stg.ids[stg.i]);stg.chordsOverride=!(stg.chordsOverride??(s.chords!==false));drawChart();};
-$('st-edit').onclick=()=>{stopScroll();openEditor(stg.ids[stg.i]);};
+$('st-edit').onclick=()=>{stopScroll();$('shapes').hidden=true;openEditor(stg.ids[stg.i]);};
+$('st-shapes').onclick=()=>{const s=song(stg.ids[stg.i]);if(s)openShapes(s);};
+$('sh-close').onclick=()=>$('shapes').hidden=true;
+$('shapes').addEventListener('click',e=>{if(e.target.id==='shapes')$('shapes').hidden=true;});
 $('st-body').addEventListener('pointerdown',()=>{if(stg.view==='tab'&&(tab.on||tab.timers.length))return;if(stg.scrolling)stopScroll();});
 // Sheet view: swipe left for the next song, right for the previous one (touch on the iPad, drag with a mouse elsewhere)
 const swipe={x:0,y:0,t:0,on:false};
